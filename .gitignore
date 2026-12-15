@@ -1,0 +1,16 @@
+# Maven 编译产物
+target/
+*.class
+
+# IDE 配置
+.idea/
+*.iml
+.vscode/
+
+# WorkBuddy 工作数据
+.workbuddy/
+
+# 日志与系统文件
+*.log
+.DS_Store
+Thumbs.db

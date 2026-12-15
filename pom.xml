@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 继承 Spring Boot 依赖管理 -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.18</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.authdemo</groupId>
+    <artifactId>java-auth-parent</artifactId>
+    <version>1.0.0</version>
+    <packaging>pom</packaging>
+    <name>java-auth-parent</name>
+    <description>Java 鉴权方式大全 - 聚合父工程</description>
+
+    <modules>
+        <module>01-native-servlet</module>
+        <module>02-annotation-aop</module>
+        <module>03-interceptor</module>
+        <module>04-spring-security</module>
+        <module>05-spring-security-jwt</module>
+        <module>06-shiro</module>
+        <module>07-sa-token</module>
+        <module>08-jaas</module>
+        <module>09-securitymanager</module>
+        <module>10-jsr250</module>
+        <module>11-security-method</module>
+        <module>12-security-acl</module>
+        <module>13-shiro-annotation</module>
+        <module>14-shiro-programmatic</module>
+        <module>15-policy-pattern</module>
+        <module>16-casbin</module>
+        <module>17-oauth2-scope</module>
+        <module>18-jacc</module>
+        <module>19-keycloak</module>
+        <module>20-native-servlet-config</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <mysql.version>8.0.33</mysql.version>
+    </properties>
+
+    <!-- 所有子项目公共依赖 -->
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>${mysql.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

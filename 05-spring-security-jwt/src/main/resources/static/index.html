@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring Security + JWT 无状态鉴权</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Microsoft YaHei",sans-serif; background:linear-gradient(135deg,#0f2027,#203a43,#2c5364); min-height:100vh; color:#333; }
+  .wrap { max-width:960px; margin:0 auto; padding:32px 20px; }
+  .header { background:#fff; border-radius:12px; padding:24px 28px; box-shadow:0 8px 24px rgba(0,0,0,.15); margin-bottom:20px; }
+  .header h1 { font-size:22px; color:#0f2027; }
+  .header .badge { display:inline-block; margin-top:8px; background:#e0f2f1; color:#00695c; padding:4px 12px; border-radius:20px; font-size:13px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .card { background:#fff; border-radius:12px; padding:24px; box-shadow:0 8px 24px rgba(0,0,0,.15); }
+  .card h2 { font-size:17px; margin-bottom:16px; color:#444; border-left:4px solid #2c5364; padding-left:10px; }
+  label { display:block; font-size:13px; color:#666; margin:10px 0 4px; }
+  input { width:100%; padding:10px 12px; border:1px solid #ddd; border-radius:6px; font-size:14px; }
+  button { margin-top:16px; width:100%; padding:11px; background:#2c5364; color:#fff; border:none; border-radius:6px; font-size:15px; cursor:pointer; }
+  button:hover { background:#0f2027; }
+  .roles { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .role { border:1px solid #dceaea; border-radius:8px; padding:12px; font-size:14px; background:#f5fbfa; }
+  .role b { color:#00695c; display:block; margin-bottom:4px; }
+  .role span { font-size:12px; color:#888; }
+  .result { margin-top:16px; padding:12px; border-radius:6px; font-size:14px; min-height:46px; word-break:break-all; }
+  .ok { background:#e8f7ee; color:#1a7f37; }
+  .err { background:#fdecea; color:#c0392b; }
+  .logout { background:#c0392b; margin-top:8px; }
+  .hint { font-size:12px; color:#999; margin-top:12px; line-height:1.7; }
+  .token { margin-top:10px; font-size:11px; color:#666; background:#f4f6f8; padding:8px; border-radius:6px; max-height:60px; overflow:auto; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>Java 鉴权方式大全 · 项目5：Spring Security + JWT 无状态鉴权</h1>
+    <span class="badge">鉴权原理：登录签发 JWT，请求头 Authorization: Bearer 携带，服务端无 Session</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h2>登录（签发 JWT）</h2>
+      <label>账号</label>
+      <input id="username" value="admin" placeholder="请输入账号">
+      <label>密码</label>
+      <input id="password" type="password" value="123456" placeholder="请输入密码">
+      <button onclick="login()">登 录</button>
+      <button class="logout" onclick="logout()">清除 Token</button>
+      <div id="msg" class="result">请先登录获取 JWT Token。</div>
+      <div id="tokenBox" class="token" style="display:none"></div>
+      <div class="hint">
+        测试账号：admin / auditor / security / user，密码均为 123456<br>
+        JWT 存放在浏览器 localStorage，访问接口时自动加入请求头。
+      </div>
+      <button onclick="profile()">访问受保护资源 /api/profile</button>
+    </div>
+    <div class="card">
+      <h2>系统用户角色（四类）</h2>
+      <div class="roles">
+        <div class="role"><b>系统管理员</b><span>SYS_ADMIN · 拥有全部权限</span></div>
+        <div class="role"><b>审计管理员</b><span>AUDIT_ADMIN · 审计日志查看</span></div>
+        <div class="role"><b>安全管理员</b><span>SECURITY_ADMIN · 安全策略配置</span></div>
+        <div class="role"><b>普通用户</b><span>NORMAL_USER · 个人中心</span></div>
+      </div>
+      <div class="hint">无状态鉴权不依赖服务端 Session，Token 自带角色声明（claim），适合前后端分离与分布式系统。</div>
+    </div>
+  </div>
+</div>
+<script>
+const ctx = '/jwt';
+function show(text, ok){ const m=document.getElementById('msg'); m.textContent=text; m.className='result '+(ok?'ok':'err'); }
+function getToken(){ return localStorage.getItem('jwt_token') || ''; }
+async function login(){
+  const r = await fetch(ctx+'/api/auth/login',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:'username='+encodeURIComponent(username.value)+'&password='+encodeURIComponent(password.value)});
+  const d = await r.json();
+  if(d.success){
+    localStorage.setItem('jwt_token', d.token);
+    const box=document.getElementById('tokenBox'); box.style.display='block'; box.textContent='JWT: '+d.token;
+  }
+  show(d.success ? `登录成功：${d.realName}（${d.roleName}），已签发 JWT Token` : (d.error||'登录失败'), d.success);
+}
+async function logout(){ localStorage.removeItem('jwt_token'); document.getElementById('tokenBox').style.display='none'; show('已清除本地 JWT Token', true); }
+async function profile(){
+  const r = await fetch(ctx+'/api/profile',{headers:{'Authorization':'Bearer '+getToken()}});
+  if(r.status===401||r.status===403){ const d=await r.json().catch(()=>({})); show('鉴权拦截：'+(d.error||r.status), false); return; }
+  const d = await r.json();
+  show(`鉴权通过 · ${d.username} · ${d.method}`, true);
+}
+</script>
+</body>
+</html>
